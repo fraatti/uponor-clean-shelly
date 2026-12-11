@@ -105,7 +105,7 @@ node test/app_data_test.js
 node test/app_picture_test.js
 ```
 
-`demo_test.js` kokeilee verkkodemoa (`demo/index.html`, ks. [sovellus.md](../docs/sovellus.md#demo)) Playwrightilla: osoitteeseen tulee `host=demo`, skriptin tila on siirretty tähän päivään, viikon tehohistoria latautuu, Kuva-näkymän aikajana täyttyy minuuttitehoista, kemikaalin syöttö menee demo-Shellylle ja näkyy tapahtumissa, Tiedot-näkymä, englanninkielinen sivu puhelimen leveydellä ilman vaakavieritystä, demon skriptit poistettu sivulta ja Asenna Shellyyn -osio piilossa.
+`demo_test.js` kokeilee verkkodemoa (`demo/index.html`, ks. [sovellus.md](../docs/sovellus.md#demo)) Playwrightilla: osoitteeseen tulee `host=demo`, skriptin tila on siirretty tähän päivään, viikon tehohistoria latautuu, Kuva-näkymän aikajana täyttyy minuuttitehoista, kemikaalin syöttö menee demo-Shellylle ja näkyy tapahtumissa, Tiedot-näkymä, englanninkielinen sivu puhelimen leveydellä ilman vaakavieritystä, piirros sovitettuna leveyteen ja suurennuspainike (vierivä piirros ja takaisin, valinta muistetaan), demon skriptit poistettu sivulta ja Asenna Shellyyn -osio piilossa.
 
 ```
 node test/demo_test.js

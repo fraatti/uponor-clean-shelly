@@ -41,7 +41,7 @@ Phase durations come from the control unit's firmware (board A settings, label V
 
 1. Copy `uponor-clean-card.js` to `/config/www/`.
 2. In Home Assistant: **Settings → Dashboards → ⋮ → Resources → Add resource**
-   - URL: `/local/uponor-clean-card.js?v=1.8.3`
+   - URL: `/local/uponor-clean-card.js?v=1.8.4`
    - Resource type: **JavaScript module**
    Change the `?v=` number whenever you replace the file, so browsers load the new version.
 3. Add the card to a dashboard. It is designed for full width: use a **Panel** view, or a **Sections** view where the card spans the full width.
@@ -183,7 +183,7 @@ The card on the real installation:
 
 - Home Assistant with the recorder (the card uses the `history/history_during_period` WebSocket API). The visual editor uses `getConfigForm` (tested on Home Assistant 2026.10); versions without it show the YAML editor.
 - The Shelly script v3 (recommended) or v2.3/v2.4 with the virtual components above. With v2.4, add the option `W` (title `Waiting`) to the Cycle Status enum to get the Waiting status from the script; without it the card still separates waiting from settling by context.
-- A current desktop or mobile browser. On narrow screens the drawing scrolls sideways.
+- A current desktop or mobile browser. On a narrow card (under 680 px, e.g. a phone) the whole drawing fits the width and its labels are larger; the zoom button next to Side/Top shows the drawing larger, scrolling sideways. The browser remembers the choice.
 
 ## Licence
 

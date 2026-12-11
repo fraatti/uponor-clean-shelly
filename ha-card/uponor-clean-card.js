@@ -1,7 +1,7 @@
-/*! uponor-clean-card v1.8.3 – animated Uponor Clean I card for Home Assistant. PolyForm Noncommercial 1.0.0, github.com/fraatti/uponor-clean-shelly */
+/*! uponor-clean-card v1.8.4 – animated Uponor Clean I card for Home Assistant. PolyForm Noncommercial 1.0.0, github.com/fraatti/uponor-clean-shelly */
 (() => {
 /* Uponor Clean Card – core: constants, translations, history model */
-const UC_VERSION = '1.8.3';
+const UC_VERSION = '1.8.4';
 
 const UC_DEFAULTS = {
   name: 'Uponor Clean I',
@@ -75,7 +75,7 @@ const UC_I18N = {
       sludge: 'Sludge return', discharge: 'Discharge', unknown: 'Unknown', offline: 'Offline' },
     sub: { fill: 'pump filling', dose: 'dose', pulse: 'mixing pulse', restart: 'after power cut' },
     ctx: { batch: 'batch', wait: 'wait cycle', holiday: 'holiday automation', post: 'after pump-out' },
-    side: 'Side', top: 'Top', history: 'History', now: 'Now', live: 'Live',
+    side: 'Side', top: 'Top', history: 'History', now: 'Now', live: 'Live', zoom_in: 'Zoom in', zoom_fit: 'Fit to width',
     last_h: 'last {n} h', batches: 'Batches', week: '7 d', per_day: '/d', wastewater: 'Wastewater',
     power: 'Power', energy: 'Energy', chemical: 'Chemical', eta: 'Pump-out in', last_batch: 'Last batch',
     level: 'Level', level_est: 'Level (est.)', est: 'est.', process_level: 'Process tank', sludge_layer: 'Sludge',
@@ -117,7 +117,7 @@ const UC_I18N = {
       sludge: 'Lietteenpalautus', discharge: 'Ulospumppaus', unknown: 'Tuntematon', offline: 'Ei yhteyttä' },
     sub: { fill: 'pumpun täyttö', dose: 'annos', pulse: 'sekoituspulssi', restart: 'sähkökatkon jälkeen' },
     ctx: { batch: 'panos', wait: 'odotusvaihe', holiday: 'loma-automatiikka', post: 'ulospumppauksen jälkeen' },
-    side: 'Sivu', top: 'Ylhäältä', history: 'Historia', now: 'Nyt', live: 'Live',
+    side: 'Sivu', top: 'Ylhäältä', history: 'Historia', now: 'Nyt', live: 'Live', zoom_in: 'Suurenna', zoom_fit: 'Sovita leveyteen',
     last_h: 'viim. {n} h', batches: 'Panokset', week: '7 vrk', per_day: '/vrk', wastewater: 'Jätevesi',
     power: 'Teho', energy: 'Energia', chemical: 'Kemikaali', eta: 'Ulospumppaus', last_batch: 'Viim. panos',
     level: 'Pinta', level_est: 'Pinta (arvio)', est: 'arvio', process_level: 'Prosessisäiliö', sludge_layer: 'Liete',
@@ -914,7 +914,7 @@ function ucSideMarkup(T) {
       ${['black', 'blue', 'brown', 'gray', 'green', 'red'].map((k, i) => `<rect x="${596 + i * 14}" y="130" width="8" height="14" rx="1.5" class="vbody"/><circle id="sv-${k}" cx="${600 + i * 14}" cy="130" r="3.6" fill="${UC_HOSE[k]}" class="valve"/>`).join('')}
       <rect x="690" y="108" width="8" height="12" rx="1.5" class="vbody"/><circle id="sv-yellow" cx="694" cy="108" r="3.6" fill="${UC_HOSE.yellow}" class="valve"/>
     </g>
-    <text x="642" y="66" class="lbl" text-anchor="middle">${T.control_unit}</text>
+    <text x="642" y="66" class="lbl o-b" text-anchor="middle">${T.control_unit}</text>
     <!-- chemical tank in riser -->
     <path d="M712 99 Q712 95 717 95 H753 Q758 95 758 99 V165 Q758 168 755 168 H715 Q712 168 712 165 Z" class="chem-tank"/>
     <rect x="721" y="88" width="28" height="8" rx="2.5" class="chem-cap"/><path d="M725 89.5 V94.5 M729 89.5 V94.5 M733 89.5 V94.5 M737 89.5 V94.5 M741 89.5 V94.5 M745 89.5 V94.5" class="cap-rib"/>
@@ -926,8 +926,8 @@ function ucSideMarkup(T) {
     <!-- labels -->
     <text x="548" y="446" class="lbl halo" text-anchor="end">${T.pump_in}</text>
     <text x="756" y="616" class="lbl halo" text-anchor="middle">${T.aerator}</text>
-    <text x="340" y="668" class="tlbl" text-anchor="middle">${T.sed_tank}</text>
-    <text x="790" y="668" class="tlbl" text-anchor="middle">${T.proc_tank}</text>
+    <text x="340" y="668" class="tlbl o-b" text-anchor="middle">${T.sed_tank}</text>
+    <text x="790" y="668" class="tlbl o-b" text-anchor="middle">${T.proc_tank}</text>
     <!-- value pills -->
     <g id="p-power" class="pill-g"><text x="492" y="122" class="plbl" text-anchor="middle">${T.power_lbl}</text>
       <rect x="452" y="128" width="80" height="22" rx="11" class="pill"/><text x="492" y="144" class="pval" text-anchor="middle">–</text></g>
@@ -1330,8 +1330,8 @@ function ucTopMarkup(T) {
       <clipPath id="ucCirc"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath>
       <clipPath id="ucProcSide"><path d="M0 0 H594 L606 680 H0 Z"/></clipPath>
     </defs>
-    <text x="24" y="50" class="tlbl">${T.top_title}</text>
-    <text x="24" y="74" class="lbl">${T.to_cu}</text>
+    <text x="24" y="50" class="tlbl o-l">${T.top_title}</text>
+    <text x="24" y="74" class="lbl o-l">${T.to_cu}</text>
     <g transform="translate(300 352) scale(0.9) translate(-430 -330)">
     <circle cx="${cx}" cy="${cy}" r="${R + 22}" class="t-ring"/>
     <g clip-path="url(#ucCirc)">
@@ -1669,8 +1669,18 @@ ha-card, .card { display:block; padding:12px 16px 10px; overflow:hidden; box-siz
 .schem { position:relative; }
 .schem svg { width:100%; height:auto; display:block; max-height:max(300px, calc(100vh - 390px)); margin:0 auto; }
 .schem svg.hide { display:none; }
-.uc.narrow .schem { overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; margin:0 -16px; padding:0 0 4px; }
-.uc.narrow .schem svg { width:780px; max-width:none; max-height:none; }
+/* narrow: the whole drawing fits the width and its labels grow (--uc-ts); the zoom button switches to a
+   780 px drawing that scrolls sideways */
+.uc.narrow .schem { margin:0 -16px; }
+.uc.narrow .schem svg { max-height:none; }
+.uc.narrow:not(.zoom) .schem svg text.lbl:not(.t-on), .uc.narrow:not(.zoom) .schem svg text.tlbl, .uc.narrow:not(.zoom) .schem svg .pill-g {
+  transform-box:fill-box; transform-origin:center; transform:scale(var(--uc-ts, 1)); }
+.uc.narrow:not(.zoom) .schem svg text.o-b { transform-origin:center bottom; }
+.uc.narrow:not(.zoom) .schem svg text.o-l { transform-origin:left center; }
+.uc.narrow.zoom .schem { overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; padding:0 0 4px; }
+.uc.narrow.zoom .schem svg { width:780px; max-width:none; }
+.zoomb { display:none; padding:3px 7px; min-width:0; color:var(--uc-muted); } .zoomb svg { width:17px; height:17px; display:block; }
+.uc.narrow .zoomb { display:inline-flex; }
 .tl { border-top:1px solid var(--uc-line); padding-top:8px; }
 .ctrl { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
 .ctrl .rng { color:var(--uc-muted); font-size:14px; min-width:84px; text-align:center; }
@@ -1984,7 +1994,7 @@ class UponorCleanCard extends HTMLElement {
           <div class="colR">
           <div class="status" id="status">
             <div class="st-top">${cfg.name ? `<span class="title">${cfg.name}</span>` : ''}<span class="mode live" id="mode"></span>
-              <div class="seg" id="views"><button data-v="side">${T.side}</button><button data-v="top">${T.top}</button></div></div>
+              <div class="seg" id="views"><button data-v="side">${T.side}</button><button data-v="top">${T.top}</button></div><button class="btn zoomb" id="zoomb"></button></div>
             <div class="st-phase"><span class="dot" id="st-dot"></span><span class="st-name" id="st-name">–</span><span class="st-ctx" id="st-ctx"></span></div>
             <div class="st-bar"><div class="st-fill" id="st-fill"></div></div>
             <div class="st-meta"><span id="st-prog"></span><span class="st-eta" id="st-eta"></span></div>
@@ -2031,6 +2041,7 @@ class UponorCleanCard extends HTMLElement {
     });
     $('speed').addEventListener('click', () => { const s = [1, 10, 30, 60, 300]; this._speed = s[(s.indexOf(this._speed) + 1) % s.length]; this._ctrlState(); });
     $('nowb').addEventListener('click', () => { this._goLive(); });
+    $('zoomb').addEventListener('click', () => { this._zoom = !this._zoom; try { localStorage.setItem('uc-card-zoom', this._zoom ? '1' : '0'); } catch (e) { /* no storage */ } this._layout(true); });
     const cw = $('cw'); let drag = false;
     const setFromX = (cx) => {
       const r = this._chart.svg.getBoundingClientRect(); const sx = this._chart.W / r.width;
@@ -2069,7 +2080,7 @@ class UponorCleanCard extends HTMLElement {
     this._applyView(); this._ctrlState(); this._layout();
   }
 
-  _layout() {
+  _layout(zoomed) {
     const uc = this.shadowRoot && this.shadowRoot.querySelector('.uc'); if (!uc) return;
     const cw = this.clientWidth; const wide = cw >= 980;
     uc.classList.toggle('wide', wide);
@@ -2087,10 +2098,19 @@ class UponorCleanCard extends HTMLElement {
       svgs.forEach((e) => { e.style.width = Math.round(h / 0.62) + 'px'; e.style.height = h + 'px'; e.style.maxHeight = 'none'; });
     } else svgs.forEach((e) => { e.style.width = ''; e.style.height = ''; e.style.maxHeight = ''; });
     const narrow = cw > 0 && cw < 680;
-    if (narrow !== uc.classList.contains('narrow')) {
-      uc.classList.toggle('narrow', narrow);
-      if (narrow) requestAnimationFrame(() => { const sc = this.$('schem'); sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) * 0.8; });
+    if (this._zoom === undefined) { try { this._zoom = localStorage.getItem('uc-card-zoom') === '1'; } catch (e) { this._zoom = false; } }
+    if (narrow !== uc.classList.contains('narrow') || zoomed) {
+      uc.classList.toggle('narrow', narrow); uc.classList.toggle('zoom', this._zoom);
+      const zb = this.$('zoomb'), T = this.T, lbl = this._zoom ? T.zoom_fit : T.zoom_in;
+      zb.title = lbl; zb.setAttribute('aria-label', lbl);
+      zb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6' + (this._zoom ? '' : 'M10.5 7.5v6') + '"/></svg>';
+      if (narrow && this._zoom) requestAnimationFrame(() => { const sc = this.$('schem'); sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) * 0.8; });
     }
+    // labels in the fitted drawing: about 0.6 of their size on a 1000 px drawing, at most 1.8 times larger,
+    // with room above the side view for the larger "Control unit" label
+    const fit = narrow && !this._zoom;
+    if (fit) uc.style.setProperty('--uc-ts', Math.min(1.8, Math.max(1, 600 / (this.$('schem').clientWidth || cw))).toFixed(2));
+    const side = this.shadowRoot.querySelector('svg.side'); if (side) side.setAttribute('viewBox', fit ? '0 40 1000 636' : '0 56 1000 620');
     const lg = this.shadowRoot.querySelector('.log'); if (lg) lg.classList.toggle('row', lg.clientWidth >= 440);
     this._lastChart = 0;
   }

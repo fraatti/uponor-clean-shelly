@@ -55,6 +55,18 @@ const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (
   await q.waitForFunction(() => window.__ucApp && window.__ucApp.S.connected && document.getElementById('demo-note'), null, { timeout: 30000 });
   check(await q.evaluate(() => /Recorded data of a real Uponor Clean I/.test(document.getElementById('demo-note').innerText)), 'demo note in English (phone width)');
   check(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal scroll on a phone');
+  // the drawing on a phone: fitted to the width with larger labels; the zoom button makes it scroll sideways
+  await q.waitForFunction(() => { const c = document.querySelector('uponor-clean-card'); return c && c.shadowRoot && c.shadowRoot.querySelector('.uc.narrow'); }, null, { timeout: 30000 });
+  const fit = await q.evaluate(() => { const r = document.querySelector('uponor-clean-card').shadowRoot, sc = r.getElementById('schem'), uc = r.querySelector('.uc');
+    return { zoom: uc.classList.contains('zoom'), sw: sc.scrollWidth, cw: sc.clientWidth, ts: +uc.style.getPropertyValue('--uc-ts'), btn: getComputedStyle(r.getElementById('zoomb')).display, title: r.getElementById('zoomb').title }; });
+  check(!fit.zoom && fit.sw <= fit.cw + 1 && fit.ts > 1.3 && fit.ts <= 1.8, `phone: drawing fits (${fit.sw}/${fit.cw} px), labels x${fit.ts}`);
+  check(fit.btn !== 'none' && fit.title === 'Zoom in', 'phone: zoom button shown');
+  await q.evaluate(() => document.querySelector('uponor-clean-card').shadowRoot.getElementById('zoomb').click());
+  await q.waitForTimeout(300);
+  const zm = await q.evaluate(() => { const r = document.querySelector('uponor-clean-card').shadowRoot, sc = r.getElementById('schem'); return { zoom: r.querySelector('.uc').classList.contains('zoom'), sw: sc.scrollWidth, left: sc.scrollLeft, title: r.getElementById('zoomb').title, saved: localStorage.getItem('uc-card-zoom') }; });
+  check(zm.zoom && zm.sw >= 780 && zm.left > 0 && zm.title === 'Fit to width' && zm.saved === '1', `phone: zoomed in (${zm.sw} px, scrolled ${Math.round(zm.left)} px), choice saved`);
+  await q.evaluate(() => document.querySelector('uponor-clean-card').shadowRoot.getElementById('zoomb').click());
+  check(await q.evaluate(() => !document.querySelector('uponor-clean-card').shadowRoot.querySelector('.uc').classList.contains('zoom') && localStorage.getItem('uc-card-zoom') === '0'), 'phone: back to fitted');
 
   check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await b.close();

@@ -45,7 +45,7 @@ The batch counter, the sludge counter and the chemical amount are counted back f
 - **Events** while the app is open: phase changes, completed batches, warnings, chemical and counter entries, and script starts.
 - **Device**: script and Shelly versions, uptime and clock state.
 
-The app is in Finnish or English (browser language, or chosen in the settings). The light and dark theme follow the operating system. On a narrow screen the sections stack.
+The app is in Finnish or English (browser language, or chosen in the settings). The light and dark theme follow the operating system. On a narrow screen the sections stack, and the drawing fits the width (the zoom button shows it larger).
 
 <img src="img/sovellus_kapea.jpg" alt="The app on a narrow screen" width="300">
 

@@ -31,7 +31,7 @@ Kortti `ha-card/uponor-clean-card.js` näyttää puhdistamon Home Assistantissa:
 
 **Aikajana**: 2, 6 tai 48 tuntia, teho, prosessisäiliön pinta (arvio), vaihepalkki ja tapahtumat. ▶ toistaa historiaa (1 s/s – 5 min/s), ja liukusäätimellä voi siirtyä mihin tahansa hetkeen. **Nyt** palaa reaaliaikaan.
 
-**Tumma teema** ja **kapea näyttö**: kortti seuraa Home Assistantin teemaa. Kapealla näytöllä palsta siirtyy kuvan yläpuolelle ja kuva vierii sivusuunnassa.
+**Tumma teema** ja **kapea näyttö**: kortti seuraa Home Assistantin teemaa. Kapealla näytöllä (kortti alle 680 px, esim. puhelin) palsta siirtyy kuvan yläpuolelle, ja koko piirros mahtuu leveyteen suuremmin tekstein. Sivu/Ylhäältä-valinnan vieressä olevasta suurennuspainikkeesta piirros näkyy suurempana ja vierii sivusuunnassa; selain muistaa valinnan.
 
 ![Tumma teema](img/kortti_tumma.jpg)
 
@@ -47,7 +47,7 @@ Shelly-skriptin tekstit (Status, varoitusten otsikot) ovat englanniksi. Kortti k
 
 1. Kopioi `ha-card/uponor-clean-card.js` Home Assistantin kansioon `/config/www/` (esim. File editor -lisäosalla tai Samballa).
 2. **Settings → Dashboards → ⋮ → Resources → Add resource**
-   - URL: `/local/uponor-clean-card.js?v=1.8.3`
+   - URL: `/local/uponor-clean-card.js?v=1.8.4`
    - Tyyppi: **JavaScript module**
 
    Vaihda `?v=`-numero aina, kun korvaat tiedoston, jotta selaimet lataavat uuden version.

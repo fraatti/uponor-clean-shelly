@@ -45,7 +45,7 @@ Panoslaskuri, lietelaskuri ja kemikaalin määrä lasketaan taaksepäin selaimen
 - **Tapahtumat** sinä aikana, kun sovellus on auki: vaihemuutokset, valmiit panokset, varoitukset, kemikaalin ja laskurien syötöt sekä skriptin käynnistykset.
 - **Laite**: skriptin ja Shellyn versio, käyntiaika ja kellon tila.
 
-Sovellus on suomeksi tai englanniksi (selaimen kielen mukaan tai asetuksista). Vaalea ja tumma teema seuraavat käyttöjärjestelmää. Kapealla näytöllä tiedot ovat allekkain.
+Sovellus on suomeksi tai englanniksi (selaimen kielen mukaan tai asetuksista). Vaalea ja tumma teema seuraavat käyttöjärjestelmää. Kapealla näytöllä tiedot ovat allekkain, ja piirros mahtuu leveyteen (suurennuspainike näyttää sen suurempana).
 
 <img src="img/sovellus_kapea.jpg" alt="Sovellus kapealla näytöllä" width="300">
 
