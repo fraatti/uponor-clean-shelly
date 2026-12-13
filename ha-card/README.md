@@ -161,9 +161,9 @@ The visual editor (**Edit** on the dashboard):
 
 Entering the chemical amount and resetting the sludge counter on the card:
 
-![Chemical](../docs/img/ha_kemikaali.jpg)
+<img src="../docs/img/ha_kemikaali.jpg" alt="Chemical" width="540">
 
-![Sludge counter reset](../docs/img/ha_liete.jpg)
+<img src="../docs/img/ha_liete.jpg" alt="Sludge counter reset" width="540">
 
 The card on the real installation:
 

@@ -9,7 +9,7 @@
   const D = window.UC_DEMO;
   for (const id of ['uc-demo-data', 'uc-demo']) { const e = document.getElementById(id); if (e) e.remove(); }
   if (!D) return;
-  const HOST = 'demo', DEV_ID = 'shellyemminig4-demo', SID = 1, DAY = 864e5;
+  const HOST = 'demo', DEV_ID = 'shellyemminig4-demo', SID = 2, DAY = 864e5;
   window.__ucDemoHost = HOST;
   // the app reads the host from the address
   const q = new URLSearchParams(location.search);

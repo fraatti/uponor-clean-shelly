@@ -107,11 +107,11 @@ v2-skriptin asetukset (`status`, `sludge_reset_counter`, `chemical_amount`, `che
 
 **Kemikaali**: napsauta kemikaaliarvoa, syötä astiassa nyt oleva määrä litroina ja tallenna. Täysi astia on 20 l (`chemical_capacity`), ja sitä suurempi luku tallennetaan 20 litrana. Kortti kirjoittaa sen Shellyn Chemical-komponenttiin, ja skripti vähentää 0,4 dl jokaisesta annostelusta. Alle 10 päivän kulutuksella tulee varoitus.
 
-![Kemikaalin syöttö](img/ha_kemikaali.jpg)
+<img src="img/ha_kemikaali.jpg" alt="Kemikaalin syöttö" width="540">
 
 **Liete**: kun saostussäiliö on tyhjennetty, napsauta lietemuistutusta, jätä arvoksi 0 ja tallenna. Lietelaskuri alkaa alusta, ja muistutus tulee 800 panoksen kohdalla. Vihjeteksti näyttää arvion jäljellä olevista päivistä.
 
-![Lietelaskurin nollaus](img/ha_liete.jpg)
+<img src="img/ha_liete.jpg" alt="Lietelaskurin nollaus" width="540">
 
 *Lietteen tyhjennys* -päivä tulee laskurin nollauksesta, kun se näkyy ladatussa historiassa. Muuten kortti käyttää asetusta `sludge_emptied`. Jos asetettu päivä ei enää sovi laskuriin (liete on tyhjennetty sen jälkeen), kortti arvioi päivän laskurista ja panostahdista ja merkitsee sen ≈-merkillä.
 
