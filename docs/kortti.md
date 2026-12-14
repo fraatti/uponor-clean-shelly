@@ -117,9 +117,9 @@ v2-skriptin asetukset (`status`, `sludge_reset_counter`, `chemical_amount`, `che
 
 ## Kuormitus
 
-Piirros animoituu vain, kun kortti näkyy: ei toisessa kojelaudan näkymässä, taustalla olevassa välilehdessä eikä pois näkyvistä vieritettynä. Veden liikkuessa (ilmastus, pumppaus, toisto) piirros päivittyy 30 kertaa sekunnissa, muuten 15. Tyynet pinnat eivät piirry uudelleen, ja piirrokseen kirjoitetaan vain muuttuneet arvot. Jos laitteessa on valittu vähennetty liike, piirros pysyy paikallaan ja päivittyy kahdesti sekunnissa. Historia haetaan kerran ja sen jälkeen 20 minuutin välein.
+Piirros animoituu vain, kun kortti näkyy: ei toisessa kojelaudan näkymässä, taustalla olevassa välilehdessä eikä pois näkyvistä vieritettynä. Veden tai jonkin hiukkasen liikkuessa nopeasti (ilmastus, pumppaus, toisto, hiutaleiden laskeutuminen ilmastuksen päätyttyä) piirros päivittyy 30 kertaa sekunnissa. Kun kaikki liikkuu hitaasti, alle puoli pikseliä kuvaa kohden, riittää 15, eikä liike nyi. Tyynet pinnat eivät piirry uudelleen, ja piirrokseen kirjoitetaan vain muuttuneet arvot. Jos laitteessa on valittu vähennetty liike, piirros pysyy paikallaan ja päivittyy kahdesti sekunnissa. Historia haetaan kerran ja sen jälkeen 20 minuutin välein.
 
-Mitattu Chromiumilla ilman näytönohjainta, kortti 1256 px leveä: ilmastuksessa 1.8.4 kuormitti yhtä suoritinydintä noin 28 % ja 1.8.5 noin 20 %, laskeutuksessa 26 % ja 10 %. Neljä kertaa hitaammalla suorittimella 1.8.5 pitää tasaiset 30 kuvaa sekunnissa (1.8.4: noin 36 vaihdellen, kuormitus 75 %).
+Mitattu Chromiumilla ilman näytönohjainta, kortti 1256 px leveä, tallennetun datan eri vaiheissa: veden liikkuessa 1.8.4 kuormitti yhtä suoritinydintä 21–27 % ja 1.8.5 14–20 %, laskeutuksessa noin 25 % ja 9 %. Neljä kertaa hitaammalla suorittimella 1.8.5 pitää tasaiset 30 kuvaa sekunnissa (1.8.4: noin 36 vaihdellen, kuormitus 75 %).
 
 ## Oikealla laitteella
 

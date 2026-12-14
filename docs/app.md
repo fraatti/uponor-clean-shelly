@@ -58,7 +58,7 @@ The app connects to the Shelly in the home network. The easiest way is to let th
 Two scripts go on the Shelly:
 
 - `uponor-clean-app` is a small loader page. It starts with the Shelly and uses about 2 kB of memory (peak under 4 kB).
-- `uponor-clean-app-data` and `uponor-clean-app-data2` are the app itself, packed (about 94,000 characters in all, at most 48,000 per script). They are never started; they are only storage. If the app grows, it continues in the scripts `-data3` and so on.
+- `uponor-clean-app-data` and `uponor-clean-app-data2` are the app itself, packed (about 96,000 characters in all, at most 49,000 per script). They are never started; they are only storage. If the app grows, it continues in the scripts `-data3` and so on.
 
 The easiest way is to let the app make the scripts itself. They can also be made in the Shelly web UI or with the Python tool. No way touches the detection script. The names must be exactly these, because the loader finds the app by its name and the app tells the detection script apart by name.
 
@@ -75,7 +75,7 @@ A new version is installed the same way: open it on the computer and press **Upd
 #### In the web UI
 
 1. Open the Shelly web UI (`http://<shelly-ip>/`), open **Scripts** and choose **Create script**. Name it `uponor-clean-app-data`.
-2. On GitHub, open `app/uponor-clean-app-data.txt`, choose **Raw**, copy everything (Ctrl+A, Ctrl+C), paste it into the editor and save (disk icon). The file is at most 48,000 characters, so it fits the editor (at most 50,000 characters). Make the script `uponor-clean-app-data2` the same way from `uponor-clean-app-data2.txt` (and `-data3` and so on, if there are any). **Do not start this script and do not turn on Run on startup for it**: it is packed data, not program code.
+2. On GitHub, open `app/uponor-clean-app-data.txt`, choose **Raw**, copy everything (Ctrl+A, Ctrl+C), paste it into the editor and save (disk icon). The file is at most 49,000 characters, so it fits the editor (at most 50,000 characters). Make the script `uponor-clean-app-data2` the same way from `uponor-clean-app-data2.txt` (and `-data3` and so on, if there are any). **Do not start this script and do not turn on Run on startup for it**: it is packed data, not program code.
 3. Go back to **Scripts**, choose **Create script** and name it `uponor-clean-app`.
 4. Paste the content of `app/uponor_clean_app_loader.js` into the editor the same way, save and start (**Start**). The console shows the line `Uponor Clean app: http://<shelly>/script/<id>/app`.
 5. Go back to **Scripts** and turn on **Run on startup** for `uponor-clean-app`.

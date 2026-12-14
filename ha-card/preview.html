@@ -1094,6 +1094,9 @@ class UcSide {
     let sd = ''; for (let x = 56; x <= 724; x += 20) sd += (x === 56 ? 'M' : 'L') + x + ' ' + (sly + 2.5 * Math.sin(x * 0.05)).toFixed(1) + ' ';
     ucA(q('s-sludge'), 'd', sd + 'L724 640 L56 640 Z');
 
+    // the fastest particle this frame, in drawing units a second (the card draws faster while anything moves fast)
+    let vmax = 0; const vdt = Math.max(dt, 1 / 60);
+    const mv = (o, x, y) => { if (o.px !== undefined) vmax = Math.max(vmax, Math.hypot(x - o.px, y - o.py) / vdt); o.px = x; o.py = y; };
     // suspended particles in the sedimentation tank; drawn towards the pump-in intake while filling
     const sTop = saoY + 12, sBot = sly - 8, P = UC_SIDE.pumpIn;
     for (const p of this.sparts) {
@@ -1105,8 +1108,10 @@ class UcSide {
         const pull = ucClamp(1 - d / 260, 0, 1) * 0.55 * (S.flow || 1);
         tx += dx * pull; ty += dy * pull;
       }
+      // a particle that has sunk to the bottom starts again at the top: move it there, do not let it fly up through the tank
+      if (Math.abs(ty - p.y) > 0.5 * Math.max(10, sBot - sTop)) { p.x = tx; p.y = ty; p.px = undefined; }
       const k = Math.min(1, dt * 1.5); p.x += (tx - p.x) * k; p.y += (ty - p.y) * k;
-      ucA(p.e, 'cx', p.x.toFixed(1)); ucA(p.e, 'cy', p.y.toFixed(1));
+      ucA(p.e, 'cx', p.x.toFixed(1)); ucA(p.e, 'cy', p.y.toFixed(1)); mv(p, p.x, p.y);
     }
     // returned sludge sinks from the spout to the bottom of the sedimentation tank
     const age = S.sludgeAge, dur = S.sludgeDur || 0;
@@ -1117,7 +1122,7 @@ class UcSide {
       if (f < 0 || f > 1) { ucS(e, 'display', 'none'); return; }
       ucS(e, 'display', '');
       const yy = saoY + 4 + f * (sly - saoY - 2), xx = UC_SIDE.sludge.spoutX + (ucHash(j, 93) - 0.5) * 50 * Math.sqrt(f) + 3 * Math.sin(t + j);
-      ucA(e, 'cx', xx.toFixed(1)); ucA(e, 'cy', yy.toFixed(1)); ucS(e, 'opacity', (0.8 * (1 - f * 0.6)).toFixed(2));
+      ucA(e, 'cx', xx.toFixed(1)); ucA(e, 'cy', yy.toFixed(1)); ucS(e, 'opacity', (0.8 * (1 - f * 0.6)).toFixed(2)); mv(e, xx, yy);
     });
     // flocs
     const top = procY + 6, bot = 628;
@@ -1150,7 +1155,9 @@ class UcSide {
       f.x += (tx - f.x) * k; f.y += (ty - f.y) * k;
       ucS(f.e, 'opacity', op);
       ucA(f.e, 'cx', f.x.toFixed(1)); ucA(f.e, 'cy', Math.max(f.y, procY + 2).toFixed(1));
+      if (op) mv(f, f.x, Math.max(f.y, procY + 2));
     }
+    this.speed = vmax;
     // aeration bubbles
     const bOn = active.aer || S.pulse;
     const dY = y(150), H = dY - procY;
@@ -2245,7 +2252,11 @@ class UponorCleanCard extends HTMLElement {
     const t = this._displayT();
     if (!this._lastS || this._anim - this._sT > 0.12) { this._lastS = m.stateAt(t); this._sT = this._anim; }
     const S = this._lastS;
-    this._fast = !!(this._playing || this._scrubbing || S.pulse || S.mixing || ['aeration', 'dosing', 'filling', 'sludge', 'discharge'].includes(S.phase));
+    // 30 frames a second while water moves, during playback, in the top view and while any particle moves
+    // faster than about 5 drawing units (a few pixels) a second, e.g. flocs settling as the aeration stops;
+    // otherwise 15, which still moves the slowest particles less than half a pixel a frame
+    this._fast = !!(this._playing || this._scrubbing || S.pulse || S.mixing || this._view !== 'side'
+      || ['aeration', 'dosing', 'filling', 'sludge', 'discharge'].includes(S.phase) || (this._side && this._side.speed > 5));
     const ctx = this._ctx(now);
     const ta = this._still ? 0 : this._anim;   // reduced motion: the drawing stands still, the state still updates
     if (this._view === 'side') this._side.update(S, ta, dt, ctx); else this._top.update(S, ta);

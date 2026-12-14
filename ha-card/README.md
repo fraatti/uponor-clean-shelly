@@ -184,7 +184,7 @@ The card on the real installation:
 - Home Assistant with the recorder (the card uses the `history/history_during_period` WebSocket API). The visual editor uses `getConfigForm` (tested on Home Assistant 2026.10); versions without it show the YAML editor.
 - The Shelly script v3 (recommended) or v2.3/v2.4 with the virtual components above. With v2.4, add the option `W` (title `Waiting`) to the Cycle Status enum to get the Waiting status from the script; without it the card still separates waiting from settling by context.
 - A current desktop or mobile browser. On a narrow card (under 680 px, e.g. a phone) the whole drawing fits the width and its labels are larger; the zoom button next to Side/Top shows the drawing larger, scrolling sideways. The browser remembers the choice.
-- Load: the drawing is animated only while the card is on screen (not on another dashboard view, in a background tab or scrolled away): 30 frames a second while water moves, 15 otherwise. With the device's reduced motion setting the drawing stands still and updates twice a second. History is loaded once and then every 20 minutes.
+- Load: the drawing is animated only while the card is on screen (not on another dashboard view, in a background tab or scrolled away): 30 frames a second while water or any particle moves fast, 15 when everything moves slowly (less than about half a pixel a frame, so the motion stays smooth). With the device's reduced motion setting the drawing stands still and updates twice a second. History is loaded once and then every 20 minutes.
 
 ## Licence
 
