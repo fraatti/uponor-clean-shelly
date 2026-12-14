@@ -1,7 +1,7 @@
-/*! uponor-clean-card v1.8.4 – animated Uponor Clean I card for Home Assistant. PolyForm Noncommercial 1.0.0, github.com/fraatti/uponor-clean-shelly */
+/*! uponor-clean-card v1.8.5 – animated Uponor Clean I card for Home Assistant. PolyForm Noncommercial 1.0.0, github.com/fraatti/uponor-clean-shelly */
 (() => {
 /* Uponor Clean Card – core: constants, translations, history model */
-const UC_VERSION = '1.8.4';
+const UC_VERSION = '1.8.5';
 
 const UC_DEFAULTS = {
   name: 'Uponor Clean I',
@@ -958,6 +958,10 @@ function ucInsetGroup(T, x, y, s = 1) {
     </g>`;
 }
 
+// write an attribute or a style only when its value changes: most values repeat from frame to frame
+function ucA(e, k, v) { const c = e.__ucA || (e.__ucA = {}); if (c[k] !== v) { c[k] = v; e.setAttribute(k, v); } }
+function ucS(e, k, v) { v = String(v); const c = e.__ucS || (e.__ucS = {}); if (c[k] !== v) { c[k] = v; e.style[k] = v; } }
+function ucT(e, v) { v = String(v); if (e.__ucT !== v) { e.__ucT = v; e.textContent = v; } }
 class UcSide {
   constructor(svg, root) {
     this.svg = svg; this.q = (id) => root.getElementById(id);
@@ -1006,27 +1010,32 @@ class UcSide {
     const procY = y(S.levelMM), saoY = y(S.saoMM);
     // surfaces
     const ampP = active.aer ? 2.6 : active.filling ? 1.1 : 0.45;
-    const wp = this._wave(590, 944, procY, ampP, t, 1.2);
-    q('s-clear').setAttribute('d', wp.fill);
-    q('s-proc-line').setAttribute('d', wp.line);
+    // a surface ripples only while water moves; a still surface keeps its shape, so the large tank
+    // areas under it are not painted again every frame
+    const moveP = active.aer || active.filling || active.discharge || S.mixing, moveS = active.filling || active.sludge;
+    const tP = moveP ? t : 0, tS = moveS ? t : 0;
+    const wp = this._wave(590, 944, procY, ampP, tP, 1.2);
+    ucA(q('s-clear'), 'd', wp.fill);
+    ucA(q('s-proc-line'), 'd', wp.line);
     const blY = y(S.blanketMM);
     const mixedTop = Math.max(procY, blY);
-    const wm = S.clarity < 0.02 ? wp : this._wave(590, 944, mixedTop, S.mixing ? 2.2 : 0.8, S.mixing ? t * 0.9 : t * 0.3, 0.7);
-    q('s-mixed').setAttribute('d', wm.fill);
-    q('s-mixed').style.opacity = (0.55 + 0.35 * S.clarity).toFixed(2);
-    q('s-tint').setAttribute('d', wp.fill); q('s-tint').style.opacity = S.tint.toFixed(3);
-    const ws = this._wave(56, 724, saoY, active.filling ? 0.9 : 0.35, t * 0.8, 0.8);
-    q('s-sao').setAttribute('d', ws.fill); q('s-sao-line').setAttribute('d', ws.line);
-    const sc = this._wave(56, 724, saoY, active.filling ? 0.9 : 0.35, t * 0.8, 0.8, saoY + 5);
-    q('s-scum').setAttribute('d', sc.fill);
-    q('s-proc-shine').setAttribute('d', this._wave(590, 944, procY + 3.5, ampP * 0.8, t, 1.2).line);
-    q('s-sao-shine').setAttribute('d', this._wave(56, 724, saoY + 3.5, active.filling ? 0.8 : 0.3, t * 0.8, 0.8).line);
-    q('sc-proc').setAttribute('d', `M952.5 ${procY.toFixed(1)} l-8 -4.5 v9 z`);
-    q('sc-sao').setAttribute('d', `M47.5 ${saoY.toFixed(1)} l8 -4.5 v9 z`);
+    const wm = S.clarity < 0.02 ? wp : this._wave(590, 944, mixedTop, S.mixing ? 2.2 : 0.8, S.mixing ? t * 0.9 : 0, 0.7);
+    ucA(q('s-mixed'), 'd', wm.fill);
+    ucS(q('s-mixed'), 'opacity', (0.55 + 0.35 * S.clarity).toFixed(2));
+    ucA(q('s-tint'), 'd', wp.fill); ucS(q('s-tint'), 'opacity', S.tint.toFixed(3));
+    const ws = this._wave(56, 724, saoY, active.filling ? 0.9 : 0.35, tS * 0.8, 0.8);
+    ucA(q('s-sao'), 'd', ws.fill); ucA(q('s-sao-line'), 'd', ws.line);
+    const sc = this._wave(56, 724, saoY, active.filling ? 0.9 : 0.35, tS * 0.8, 0.8, saoY + 5);
+    ucA(q('s-scum'), 'd', sc.fill);
+    ucA(q('s-proc-shine'), 'd', this._wave(590, 944, procY + 3.5, ampP * 0.8, tP, 1.2).line);
+    ucA(q('s-sao-shine'), 'd', this._wave(56, 724, saoY + 3.5, active.filling ? 0.8 : 0.3, tS * 0.8, 0.8).line);
+    q('s-proc-shine').classList.toggle('still', !moveP || !t); q('s-sao-shine').classList.toggle('still', !moveS || !t);
+    ucA(q('sc-proc'), 'd', `M952.5 ${procY.toFixed(1)} l-8 -4.5 v9 z`);
+    ucA(q('sc-sao'), 'd', `M47.5 ${saoY.toFixed(1)} l8 -4.5 v9 z`);
     const leds = ucLedOn(S); for (const k of UC_LED_KEYS) q('sl-' + k).classList.toggle('on', leds[k]);
     const slH = ctx.sludgeMM || 120; const sly = y(slH);
     let sd = ''; for (let x = 56; x <= 724; x += 20) sd += (x === 56 ? 'M' : 'L') + x + ' ' + (sly + 2.5 * Math.sin(x * 0.05)).toFixed(1) + ' ';
-    q('s-sludge').setAttribute('d', sd + 'L724 640 L56 640 Z');
+    ucA(q('s-sludge'), 'd', sd + 'L724 640 L56 640 Z');
 
     // suspended particles in the sedimentation tank; drawn towards the pump-in intake while filling
     const sTop = saoY + 12, sBot = sly - 8, P = UC_SIDE.pumpIn;
@@ -1040,18 +1049,18 @@ class UcSide {
         tx += dx * pull; ty += dy * pull;
       }
       const k = Math.min(1, dt * 1.5); p.x += (tx - p.x) * k; p.y += (ty - p.y) * k;
-      p.e.setAttribute('cx', p.x.toFixed(1)); p.e.setAttribute('cy', p.y.toFixed(1));
+      ucA(p.e, 'cx', p.x.toFixed(1)); ucA(p.e, 'cy', p.y.toFixed(1));
     }
     // returned sludge sinks from the spout to the bottom of the sedimentation tank
     const age = S.sludgeAge, dur = S.sludgeDur || 0;
     this.plume.forEach((e, j) => {
       const em = j * 10 + ucHash(j, 92) * 4;
-      if (age === null || age === undefined || em > dur) { e.style.display = 'none'; return; }
+      if (age === null || age === undefined || em > dur) { ucS(e, 'display', 'none'); return; }
       const f = (age - em) / 240;
-      if (f < 0 || f > 1) { e.style.display = 'none'; return; }
-      e.style.display = '';
+      if (f < 0 || f > 1) { ucS(e, 'display', 'none'); return; }
+      ucS(e, 'display', '');
       const yy = saoY + 4 + f * (sly - saoY - 2), xx = UC_SIDE.sludge.spoutX + (ucHash(j, 93) - 0.5) * 50 * Math.sqrt(f) + 3 * Math.sin(t + j);
-      e.setAttribute('cx', xx.toFixed(1)); e.setAttribute('cy', yy.toFixed(1)); e.style.opacity = (0.8 * (1 - f * 0.6)).toFixed(2);
+      ucA(e, 'cx', xx.toFixed(1)); ucA(e, 'cy', yy.toFixed(1)); ucS(e, 'opacity', (0.8 * (1 - f * 0.6)).toFixed(2));
     });
     // flocs
     const top = procY + 6, bot = 628;
@@ -1082,23 +1091,23 @@ class UcSide {
       } else if (f.gone) { f.x = tx; f.y = ty; }
       f.gone = op === 0;
       f.x += (tx - f.x) * k; f.y += (ty - f.y) * k;
-      f.e.style.opacity = op;
-      f.e.setAttribute('cx', f.x.toFixed(1)); f.e.setAttribute('cy', Math.max(f.y, procY + 2).toFixed(1));
+      ucS(f.e, 'opacity', op);
+      ucA(f.e, 'cx', f.x.toFixed(1)); ucA(f.e, 'cy', Math.max(f.y, procY + 2).toFixed(1));
     }
     // aeration bubbles
     const bOn = active.aer || S.pulse;
     const dY = y(150), H = dY - procY;
     this.bubbles.forEach((b, i) => {
-      if (!bOn || H < 20 || (S.pulse && !active.aer && i % 2)) { b.style.display = 'none'; return; }
-      b.style.display = '';
+      if (!bOn || H < 20 || (S.pulse && !active.aer && i % 2)) { ucS(b, 'display', 'none'); return; }
+      ucS(b, 'display', '');
       const sp = 70 + 45 * ucHash(i, 11);
       const ph = ((t * sp + ucHash(i, 12) * H) % H);
       const fr = ph / H;
       const spread = 8 + fr * 34;
       const x = xp + (ucHash(i, 13) - 0.5) * 2 * spread + 3 * Math.sin(t * 6 + i);
-      b.setAttribute('cx', x.toFixed(1)); b.setAttribute('cy', (dY - ph).toFixed(1));
-      b.setAttribute('r', (1.2 + fr * 2.4 * (0.6 + ucHash(i, 14))).toFixed(1));
-      b.style.opacity = fr > 0.94 ? ((1 - fr) / 0.06).toFixed(2) : '0.85';
+      ucA(b, 'cx', x.toFixed(1)); ucA(b, 'cy', (dY - ph).toFixed(1));
+      ucA(b, 'r', (1.2 + fr * 2.4 * (0.6 + ucHash(i, 14))).toFixed(1));
+      ucS(b, 'opacity', fr > 0.94 ? ((1 - fr) / 0.06).toFixed(2) : '0.85');
     });
 
     // mammoth pumps
@@ -1115,8 +1124,8 @@ class UcSide {
       // (the sludge return takes it from the bottom, which is always under the mixed layer)
       const proc = !on && m.src === 'proc';
       const mixA = proc && (k === 'sludge' || inMixed(m.intakeTop)) ? mixO : 0, tintA = proc ? S.tint : 0;
-      L.riser.setAttribute('stroke', on ? m.color : m.src === 'sao' ? 'url(#ucSaoG)' : 'url(#ucClearG)');
-      L.riser.style.opacity = on ? '' : '1'; L.stream.setAttribute('stroke', m.color);
+      ucA(L.riser, 'stroke', on ? m.color : m.src === 'sao' ? 'url(#ucSaoG)' : 'url(#ucClearG)');
+      ucS(L.riser, 'opacity', on ? '' : '1'); ucA(L.stream, 'stroke', m.color);
       const riserTopLiquid = on ? m.top : Math.max(lvl, m.top);
       // one liquid path through the U at the bottom and round the bends at the top, like the pipe itself
       const dir = m.spoutX < m.leg ? -1 : 1;
@@ -1131,35 +1140,35 @@ class UcSide {
       const top = `V${m.top + 8} Q${m.leg} ${m.top} ${m.leg + dir * 8} ${m.top}` +
         (k === 'discharge' ? ' H934' : ` H${m.spoutX - dir * 8} Q${m.spoutX} ${m.top} ${m.spoutX} ${m.top + 8} V${m.spoutY - 18}`);
       d += on ? ' ' + top : ` V${riserTopLiquid.toFixed(1)}`;
-      L.riser.setAttribute('d', d);
-      L.mix.setAttribute('d', mixA > 0 ? d : ''); L.mix.style.opacity = mixA.toFixed(2);
-      L.tint.setAttribute('d', tintA > 0.001 ? d : ''); L.tint.style.opacity = tintA.toFixed(3);
-      L.intake.setAttribute('d', '');
+      ucA(L.riser, 'd', d);
+      ucA(L.mix, 'd', mixA > 0 ? d : ''); ucS(L.mix, 'opacity', mixA.toFixed(2));
+      ucA(L.tint, 'd', tintA > 0.001 ? d : ''); ucS(L.tint, 'opacity', tintA.toFixed(3));
+      ucA(L.intake, 'd', '');
       // water moving over the bend and along the top pipe, in pulses
       if (on) {
-        L.flow.setAttribute('d', `M${m.leg} ${m.top + 8} Q${m.leg} ${m.top} ${m.leg + dir * 8} ${m.top}` +
+        ucA(L.flow, 'd', `M${m.leg} ${m.top + 8} Q${m.leg} ${m.top} ${m.leg + dir * 8} ${m.top}` +
           (k === 'discharge' ? ' H934' : ` H${m.spoutX - dir * 8} Q${m.spoutX} ${m.top} ${m.spoutX} ${m.top + 8} V${m.spoutY - 18}`));
-        L.flow.style.display = ''; L.flow.style.strokeDashoffset = (-t * 70 * S.flow).toFixed(1);
-        L.flow.style.opacity = (0.5 + 0.5 * Math.abs(Math.sin(t * 5.5))).toFixed(2);
-      } else L.flow.style.display = 'none';
+        ucS(L.flow, 'display', ''); ucS(L.flow, 'strokeDashoffset', (-t * 70 * S.flow).toFixed(1));
+        ucS(L.flow, 'opacity', (0.5 + 0.5 * Math.abs(Math.sin(t * 5.5))).toFixed(2));
+      } else ucS(L.flow, 'display', 'none');
       // stream
       if (on && k !== 'discharge') {
         const ty = k === 'pumpIn' ? procY : saoY;
-        L.stream.setAttribute('d', `M${m.spoutX} ${m.spoutY - 18} V${ty.toFixed(1)}`);
-        L.stream.style.display = ''; L.stream.style.strokeDashoffset = (-t * 70 * S.flow).toFixed(1);
-        L.stream.style.opacity = (0.55 + 0.45 * Math.abs(Math.sin(t * 5.5))).toFixed(2);
-      } else L.stream.style.display = 'none';
+        ucA(L.stream, 'd', `M${m.spoutX} ${m.spoutY - 18} V${ty.toFixed(1)}`);
+        ucS(L.stream, 'display', ''); ucS(L.stream, 'strokeDashoffset', (-t * 70 * S.flow).toFixed(1));
+        ucS(L.stream, 'opacity', (0.55 + 0.45 * Math.abs(Math.sin(t * 5.5))).toFixed(2));
+      } else ucS(L.stream, 'display', 'none');
       // air slugs rise in the riser and release where the pipe bends over
       const yLo = m.bot - 14, yHi = m.top + 7, len = yLo - yHi;
       this.slugs[k].forEach((s, j) => {
-        if (!on) { s.style.display = 'none'; return; }
+        if (!on) { ucS(s, 'display', 'none'); return; }
         const v = 150 * (0.4 + 0.6 * S.flow);
         const hh = 9 + 16 * ucHash(j, 21 + k.length) * (1.3 - S.flow * 0.3);
         const ph = (t * v + j * (len / 6) + ucHash(j, 22) * 20) % (len + hh);
         const y1 = Math.min(yLo, yLo + hh - ph), y0 = Math.max(yHi, yLo - ph);
-        if (y1 - y0 < 1.5) { s.style.display = 'none'; return; }
-        s.style.display = '';
-        s.setAttribute('y', y0.toFixed(1)); s.setAttribute('height', (y1 - y0).toFixed(1));
+        if (y1 - y0 < 1.5) { ucS(s, 'display', 'none'); return; }
+        ucS(s, 'display', '');
+        ucA(s, 'y', y0.toFixed(1)); ucA(s, 'height', (y1 - y0).toFixed(1));
       });
     }
     // splash at targets
@@ -1168,14 +1177,14 @@ class UcSide {
     if (active.sludge) spl.push([UC_SIDE.sludge.spoutX, saoY]);
     if (S.sub === 'dose' || (S.tint > 0.12)) spl.push([767, procY]);
     this.splashes.forEach((e, i) => {
-      const s = spl[i]; if (!s) { e.style.display = 'none'; return; }
-      e.style.display = ''; const ph = (t * 1.6 + i * 0.37) % 1;
-      e.setAttribute('cx', s[0]); e.setAttribute('cy', s[1].toFixed(1));
-      e.setAttribute('rx', (3 + ph * 14).toFixed(1)); e.setAttribute('ry', (1 + ph * 2.5).toFixed(1));
-      e.style.opacity = (0.8 * (1 - ph)).toFixed(2);
+      const s = spl[i]; if (!s) { ucS(e, 'display', 'none'); return; }
+      ucS(e, 'display', ''); const ph = (t * 1.6 + i * 0.37) % 1;
+      ucA(e, 'cx', s[0]); ucA(e, 'cy', s[1].toFixed(1));
+      ucA(e, 'rx', (3 + ph * 14).toFixed(1)); ucA(e, 'ry', (1 + ph * 2.5).toFixed(1));
+      ucS(e, 'opacity', (0.8 * (1 - ph)).toFixed(2));
     });
-    q('s-outflow').style.display = active.discharge ? '' : 'none';
-    q('s-outflow').style.strokeDashoffset = (-t * 60 * S.flow).toFixed(1);
+    ucS(q('s-outflow'), 'display', active.discharge ? '' : 'none');
+    if (active.discharge) ucS(q('s-outflow'), 'strokeDashoffset', (-t * 60 * S.flow).toFixed(1));
 
     // hoses & valves
     // firmware outputs: chemical filling = MV1 + MV2 without compressor (dosing chamber vents), dose = COMP + MV1,
@@ -1184,9 +1193,9 @@ class UcSide {
     const valveOn = Object.assign({}, hoseOn, { brown: active.sludge || S.sub === 'fill' });
     for (const k of Object.keys(UC_SIDE_HOSES)) {
       const f = q('shf-' + k); const on = hoseOn[k] && (S.running || k === 'yellow');
-      f.style.display = on ? '' : 'none';
+      ucS(f, 'display', on ? '' : 'none');
       f.classList.toggle('rev', k === 'yellow' && S.sub === 'fill');
-      q('sh-' + k).style.opacity = on || k === 'green' || k === 'black' ? '1' : '0.72';
+      ucS(q('sh-' + k), 'opacity', on || k === 'green' || k === 'black' ? '1' : '0.72');
       const v = q('sv-' + k); if (v) v.classList.toggle('on', !!valveOn[k]);
     }
     q('s-comp').classList.toggle('buzz', !!S.running);
@@ -1195,10 +1204,10 @@ class UcSide {
       const sub = outerMM - xBottomMM;
       const inner = sub > 0 ? outerMM - Math.min(10, sub * 0.02) : outerMM;
       const yb = y(xBottomMM), yi = y(Math.max(inner, xBottomMM));
-      for (const s of ['-w', '-wm', '-wt']) { const w = q(id + s); w.setAttribute('y', yi.toFixed(1)); w.setAttribute('height', Math.max(0, yb - yi).toFixed(1)); }
-      q(id + '-wm').style.opacity = mixA.toFixed(2); q(id + '-wt').style.opacity = tintA.toFixed(3);
+      for (const s of ['-w', '-wm', '-wt']) { const w = q(id + s); ucA(w, 'y', yi.toFixed(1)); ucA(w, 'height', Math.max(0, yb - yi).toFixed(1)); }
+      ucS(q(id + '-wm'), 'opacity', mixA.toFixed(2)); ucS(q(id + '-wt'), 'opacity', tintA.toFixed(3));
       const f = ucClamp(sub / (tripMM - xBottomMM), 0, 1);
-      q(id + '-g').setAttribute('stroke-dasharray', `${(f * 44).toFixed(1)} 44`);
+      ucA(q(id + '-g'), 'stroke-dasharray', `${(f * 44).toFixed(1)} 44`);
       q(id + '-g0').classList.toggle('trip', f >= 0.999);
     };
     tubeUpd('tg', UC_GEO.greenTubeBottomMM, S.levelMM, UC_GEO.startMM, inMixed(y(UC_GEO.greenTubeBottomMM)) ? mixO : 0, S.tint);
@@ -1206,36 +1215,36 @@ class UcSide {
 
     // chemical tank + inset
     const chemFrac = ctx.chemFrac !== null && ctx.chemFrac !== undefined ? ctx.chemFrac : 0.6;
-    const cl = q('s-chem-liq'); const ch = 64 * chemFrac; cl.setAttribute('y', (168 - ch).toFixed(1)); cl.setAttribute('height', ch.toFixed(1));
-    q('s-chem-pct').textContent = ctx.chemLiters !== null && ctx.chemLiters !== undefined ? `${ctx.chemLiters.toLocaleString(ctx.locale, { maximumFractionDigits: 1 })} l`
-      : ctx.chemFrac !== null && ctx.chemFrac !== undefined ? `${Math.round(ctx.chemFrac * 100)} %` : '';
-    q('s-chem-drip').style.display = S.sub === 'dose' || S.tint > 0.125 ? '' : 'none';
-    q('s-chem-drip').setAttribute('d', `M762 118 H767 V${procY.toFixed(1)}`);
+    const cl = q('s-chem-liq'); const ch = 64 * chemFrac; ucA(cl, 'y', (168 - ch).toFixed(1)); ucA(cl, 'height', ch.toFixed(1));
+    ucT(q('s-chem-pct'), ctx.chemLiters !== null && ctx.chemLiters !== undefined ? `${ctx.chemLiters.toLocaleString(ctx.locale, { maximumFractionDigits: 1 })} l`
+      : ctx.chemFrac !== null && ctx.chemFrac !== undefined ? `${Math.round(ctx.chemFrac * 100)} %` : '');
+    ucS(q('s-chem-drip'), 'display', S.sub === 'dose' || S.tint > 0.125 ? '' : 'none');
+    ucA(q('s-chem-drip'), 'd', `M762 118 H767 V${procY.toFixed(1)}`);
     // pills (4 Hz)
     if (t - this.pillT > 0.25 || t < this.pillT) {
       this.pillT = t;
       this._pill('p-power', S.power !== null ? `${S.power.toLocaleString(ctx.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} W` : '–', S.running ? 'run' : '');
       this._pill('p-proc', `≈ ${Math.round(S.level * 100)} %`, '');
       this._pill('p-sao', ctx.sludgeText || '–', '');
-      q('p-sao').style.display = ctx.sludgeText ? '' : 'none';
+      ucS(q('p-sao'), 'display', ctx.sludgeText ? '' : 'none');
     }
   }
 
   updateInset(S, t, ctx) {
     const q = this.q;
     const chemFrac = ctx.chemFrac !== null && ctx.chemFrac !== undefined ? ctx.chemFrac : 0.6;
-    const il = q('i-liq'); const ih = 80 * chemFrac + 4; il.setAttribute('y', (150 - ih).toFixed(1)); il.setAttribute('height', ih.toFixed(1));
+    const il = q('i-liq'); const ih = 80 * chemFrac + 4; ucA(il, 'y', (150 - ih).toFixed(1)); ucA(il, 'height', ih.toFixed(1));
     const liqY = 150 - ih;
-    const chm = q('i-ch'); const chH = 20 * S.chamber; chm.setAttribute('y', (146 - chH).toFixed(1)); chm.setAttribute('height', chH.toFixed(1));
-    q('i-ball').setAttribute('cy', S.sub === 'fill' ? '141' : '146');
+    const chm = q('i-ch'); const chH = 20 * S.chamber; ucA(chm, 'y', (146 - chH).toFixed(1)); ucA(chm, 'height', chH.toFixed(1));
+    ucA(q('i-ball'), 'cy', S.sub === 'fill' ? '141' : '146');
     const dosing = S.sub === 'dose';
-    q('i-out').setAttribute('d', dosing ? 'M104 146 V30 H34 V86' : `M104 146 V${Math.max(liqY, 32).toFixed(1)}`);
-    q('i-air').style.display = S.phase === 'dosing' ? '' : 'none';
+    ucA(q('i-out'), 'd', dosing ? 'M104 146 V30 H34 V86' : `M104 146 V${Math.max(liqY, 32).toFixed(1)}`);
+    ucS(q('i-air'), 'display', S.phase === 'dosing' ? '' : 'none');
     q('i-air').classList.toggle('rev', S.sub === 'fill');
     this.drops.forEach((e, i) => {
-      if (!dosing) { e.style.display = 'none'; return; }
-      e.style.display = ''; const ph = (t * 1.3 + i / 4) % 1;
-      e.setAttribute('cx', '34'); e.setAttribute('cy', (90 + ph * 60).toFixed(1)); e.style.opacity = (1 - ph).toFixed(2);
+      if (!dosing) { ucS(e, 'display', 'none'); return; }
+      ucS(e, 'display', ''); const ph = (t * 1.3 + i / 4) % 1;
+      ucA(e, 'cx', '34'); ucA(e, 'cy', (90 + ph * 60).toFixed(1)); ucS(e, 'opacity', (1 - ph).toFixed(2));
     });
 
   }
@@ -1245,7 +1254,7 @@ class UcSide {
     if (tx.textContent !== text) {
       tx.textContent = text;
       const w = Math.max(56, text.length * 7.4 + 22); const cx = parseFloat(tx.getAttribute('x'));
-      r.setAttribute('x', (cx - w / 2).toFixed(1)); r.setAttribute('width', w.toFixed(1));
+      ucA(r, 'x', (cx - w / 2).toFixed(1)); ucA(r, 'width', w.toFixed(1));
     }
     r.classList.toggle('run', cls === 'run');
   }
@@ -1419,19 +1428,19 @@ class UcTop {
       yellow: S.phase === 'dosing', green: false, black: false };
     for (const k of Object.keys(UC_TOP.hoses)) {
       const a = on[k] && (S.running || k === 'yellow');
-      q('thf-' + k).style.display = a ? '' : 'none';
+      ucS(q('thf-' + k), 'display', a ? '' : 'none');
       q('thf-' + k).classList.toggle('rev', k === 'yellow' && S.sub === 'fill');
-      q('th-' + k).style.opacity = a || k === 'green' || k === 'black' ? '1' : '0.75';
+      ucS(q('th-' + k), 'opacity', a || k === 'green' || k === 'black' ? '1' : '0.75');
       const lg = q('tl-' + k); if (lg) lg.classList.toggle('on', !!a);
     }
     const modOn = { discharge: on.red, aerator: on.gray, pumpIn: on.blue, sludge: on.brown, overflow: false, start: false };
     for (const [k, e] of Object.entries(this.glow)) {
-      if (!modOn[k]) { e.style.display = 'none'; continue; }
-      e.style.display = ''; const ph = (t * 1.2) % 1; e.setAttribute('r', (30 + ph * 22).toFixed(1)); e.style.opacity = (0.8 * (1 - ph)).toFixed(2);
+      if (!modOn[k]) { ucS(e, 'display', 'none'); continue; }
+      ucS(e, 'display', ''); const ph = (t * 1.2) % 1; ucA(e, 'r', (30 + ph * 22).toFixed(1)); ucS(e, 'opacity', (0.8 * (1 - ph)).toFixed(2));
     }
     // water appearance
-    q('t-foam').style.opacity = S.phase === 'aeration' ? '0.22' : (S.phase === 'dosing' ? '0.12' : (0.08 * (1 - S.clarity)).toFixed(2));
-    q('t-proc').style.opacity = (0.92 + 0.08 * S.clarity).toFixed(2);
+    ucS(q('t-foam'), 'opacity', S.phase === 'aeration' ? '0.22' : (S.phase === 'dosing' ? '0.12' : (0.08 * (1 - S.clarity)).toFixed(2)));
+    ucS(q('t-proc'), 'opacity', (0.92 + 0.08 * S.clarity).toFixed(2));
     // ripples
     const spots = [];
     if (on.gray) for (let i = 0; i < (S.pulse && S.phase !== 'aeration' ? 6 : 16); i++) spots.push('aer');
@@ -1440,8 +1449,8 @@ class UcTop {
     if (on.red) spots.push(['in', M.discharge.x, M.discharge.y], ['in', M.discharge.x, M.discharge.y]);
     if (S.sub === 'dose' || S.tint > 0.12) spots.push([426, 142]);
     this.rip.forEach((e, i) => {
-      const s = spots[i]; if (!s) { e.style.display = 'none'; return; }
-      e.style.display = '';
+      const s = spots[i]; if (!s) { ucS(e, 'display', 'none'); return; }
+      ucS(e, 'display', '');
       const period = 1.6 + ucHash(i, 61); const ph = ((t + ucHash(i, 62) * period) / period);
       const cyc = Math.floor(ph); const f = ph - cyc;
       let x, y, r, inward = false;
@@ -1452,21 +1461,21 @@ class UcTop {
         r = 3 + f * 26;
       } else if (s[0] === 'in') { inward = true; x = s[1]; y = s[2]; r = 70 - f * 40; }
       else { x = s[0]; y = s[1]; r = 4 + ((f + i * 0.33) % 1) * 34; }
-      e.setAttribute('cx', x.toFixed(1)); e.setAttribute('cy', y.toFixed(1));
-      e.setAttribute('rx', r.toFixed(1)); e.setAttribute('ry', (r * 0.92).toFixed(1));
-      e.style.opacity = (inward ? 0.6 * f : 0.7 * (1 - f)).toFixed(2);
+      ucA(e, 'cx', x.toFixed(1)); ucA(e, 'cy', y.toFixed(1));
+      ucA(e, 'rx', r.toFixed(1)); ucA(e, 'ry', (r * 0.92).toFixed(1));
+      ucS(e, 'opacity', (inward ? 0.6 * f : 0.7 * (1 - f)).toFixed(2));
       e.classList.toggle('yel', S.sub === 'dose' && i === spots.length - 1);
     });
     // foam specks drifting outward from the aeration plume
     this.specks.forEach((e, i) => {
-      if (!on.gray) { e.style.display = 'none'; return; }
-      e.style.display = '';
+      if (!on.gray) { ucS(e, 'display', 'none'); return; }
+      ucS(e, 'display', '');
       const per = 5 + ucHash(i, 71) * 4; const f = ((t / per) + ucHash(i, 72)) % 1;
       const a = ucHash(i, 73) * 6.283 + 0.4 * Math.sin(t * 0.3 + i);
       const d = 20 + f * 200;
       let x = 400 + Math.cos(a) * d, y = 330 + Math.sin(a) * d * 0.95;
       if (x > 588) x = 588;
-      e.setAttribute('cx', x.toFixed(1)); e.setAttribute('cy', y.toFixed(1)); e.style.opacity = (0.75 * (1 - f)).toFixed(2);
+      ucA(e, 'cx', x.toFixed(1)); ucA(e, 'cy', y.toFixed(1)); ucS(e, 'opacity', (0.75 * (1 - f)).toFixed(2));
     });
   }
 }
@@ -1585,8 +1594,8 @@ class UcChart {
     if (!this.cur) return;
     const vis = t >= this.t0 && t <= this.t1;
     const x = this.x(t).toFixed(1);
-    this.cur.style.display = vis ? '' : 'none'; this.curk.style.display = vis ? '' : 'none';
-    this.cur.setAttribute('x1', x); this.cur.setAttribute('x2', x); this.curk.setAttribute('cx', x);
+    ucS(this.cur, 'display', vis ? '' : 'none'); ucS(this.curk, 'display', vis ? '' : 'none');
+    ucA(this.cur, 'x1', x); ucA(this.cur, 'x2', x); ucA(this.curk, 'cx', x);
   }
 
   hover(px, T, locale) {
@@ -1716,8 +1725,9 @@ ha-card, .card { display:block; padding:12px 16px 10px; overflow:hidden; box-siz
 .tank-wall { fill:none; stroke:var(--uc-wall); stroke-width:6.2; stroke-linejoin:round; } .tank-open { stroke:var(--uc-card); stroke-width:11; }
 .wall-edge { fill:none; stroke:var(--uc-fg); stroke-opacity:.5; stroke-width:7.4; } .wall-body { fill:none; stroke:var(--uc-wall); stroke-width:5; }
 .lid-hl { stroke:#fff; stroke-opacity:.35; stroke-width:1; }
-.shine { fill:none; stroke:#fff; stroke-opacity:.6; stroke-width:1.3; stroke-dasharray:12 54; animation:ucshine 7s linear infinite; }
+.shine { fill:none; stroke:#fff; stroke-opacity:.6; stroke-width:1.3; stroke-dasharray:12 54; animation:ucshine 7s steps(210) infinite; } .shine.still { animation-play-state:paused; }
 @keyframes ucshine { to { stroke-dashoffset:-66; } }
+@media (prefers-reduced-motion: reduce) { .uc *, .uc *::before, .uc *::after { animation:none !important; } }
 .sc-line, .sc-tick { stroke:var(--uc-fg); stroke-opacity:.35; } .sc-key { stroke:var(--uc-fg); stroke-opacity:.7; stroke-width:1.4; }
 .sc-num { font-size:11px; fill:var(--uc-fg); font-weight:500; font-variant-numeric:tabular-nums; } .sc-lbl { font-size:9.5px; fill:var(--uc-muted); }
 .sc-mark.sc-proc { fill:#2D8CE0; } .sc-mark.sc-sao { fill:#8a7a55; }
@@ -1747,18 +1757,18 @@ ha-card, .card { display:block; padding:12px 16px 10px; overflow:hidden; box-siz
 .outflow { stroke:#7FB2DE; stroke-width:7; stroke-dasharray:10 6; fill:none; }
 .pipe-h { fill:#B9BFC7; }
 .hose { fill:none; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; transition:opacity .4s; }
-.hose-flow { fill:none; stroke:#fff; stroke-width:1.9; stroke-dasharray:2 9; stroke-linecap:round; animation:ucflow .55s linear infinite; }
+.hose-flow { fill:none; stroke:#fff; stroke-width:1.9; stroke-dasharray:2 9; stroke-linecap:round; animation:ucflow .55s steps(16) infinite; }
 .hose-flow.t { stroke-width:3.2; stroke-dasharray:3 13; animation-name:ucflowT; }
 .hose-flow.rev { animation-direction:reverse; animation-duration:1.5s; }
 @keyframes ucflow { to { stroke-dashoffset:-11; } } @keyframes ucflowT { to { stroke-dashoffset:-16; } }
 .inj { fill:#fff; stroke:#555; stroke-width:1; }
 .box { fill:var(--uc-boxf); stroke:var(--uc-fg); stroke-opacity:.35; }
 .comp { fill:#D7DBE0; stroke:#7d848c; } .comp-d { fill:none; stroke:#7d848c; stroke-width:1.5; }
-.buzz { animation:ucbuzz .08s linear infinite; }
+.buzz { animation:ucbuzz .16s steps(1) infinite; }
 @keyframes ucbuzz { 0%{transform:translate(0,0)} 25%{transform:translate(.7px,-.4px)} 50%{transform:translate(-.6px,.5px)} 75%{transform:translate(.4px,.4px)} }
 .valve { opacity:.35; stroke:#333; stroke-width:.6; } .valve.on { opacity:1; stroke:#fff; stroke-width:1.6; }
 .chem-tank { fill:rgba(250,250,246,.9); stroke:#b8bbb5; stroke-width:1.2; } .chem-liq { opacity:.82; } .chem-pump { fill:#8a8f96; }
-.chem-drip { fill:none; stroke:#E8C21C; stroke-width:2; stroke-dasharray:3 5; animation:ucflow .5s linear infinite; }
+.chem-drip { fill:none; stroke:#E8C21C; stroke-width:2; stroke-dasharray:3 5; animation:ucflow .5s steps(15) infinite; }
 .tube-o { fill:#B9BFC7; } .tube-air { fill:var(--uc-card); } .cap { fill:#7d848c; }
 .gauge-bg { fill:var(--uc-card); stroke:rgba(127,127,127,.35); stroke-width:3; } .gauge-bg.trip { fill:rgba(46,160,67,.3); }
 .rigid { stroke:#8E959E; stroke-width:5; fill:none; } .nut { fill:#4a4f55; } .ball { fill:#3c4046; }
@@ -2149,10 +2159,17 @@ class UponorCleanCard extends HTMLElement {
   /* ---------- loop ---------- */
   _startLoop() {
     if (this._raf) return;
+    if (!this._rm && window.matchMedia) this._rm = window.matchMedia('(prefers-reduced-motion: reduce)');
     const step = (ts) => {
       this._raf = requestAnimationFrame(step);
-      const dt = this._lastFrame ? Math.min(0.1, (ts - this._lastFrame) / 1000) : 0.016; this._lastFrame = ts;
-      if (!this._built || !this._visible || document.hidden) return;
+      if (!this._built || !this._visible || document.hidden) { this._lastFrame = 0; return; }
+      // frames drawn: 30 a second while something moves fast (aeration, pumping, playback), 15 otherwise,
+      // i.e. every 2nd or 4th frame of a 60 Hz screen; 2 a second without motion (reduced motion)
+      const still = !!(this._rm && this._rm.matches);
+      const gap = still ? 500 : this._fast ? 1000 / 30 : 1000 / 15;
+      if (this._lastFrame && ts - this._lastFrame < gap - 4) return;
+      const dt = this._lastFrame ? Math.min(0.1, (ts - this._lastFrame) / 1000) : 1 / 30; this._lastFrame = ts;
+      this._still = still;
       try { this._frame(dt); } catch (e) { if (!this._errLogged) { console.error('uponor-clean-card', e); this._errLogged = true; } }
     };
     this._raf = requestAnimationFrame(step);
@@ -2171,13 +2188,16 @@ class UponorCleanCard extends HTMLElement {
     const t = this._displayT();
     if (!this._lastS || this._anim - this._sT > 0.12) { this._lastS = m.stateAt(t); this._sT = this._anim; }
     const S = this._lastS;
+    this._fast = !!(this._playing || this._scrubbing || S.pulse || S.mixing || ['aeration', 'dosing', 'filling', 'sludge', 'discharge'].includes(S.phase));
     const ctx = this._ctx(now);
-    if (this._view === 'side') this._side.update(S, this._anim, dt, ctx); else this._top.update(S, this._anim);
-    if (this._view === 'top') { ctx.batchNow = ucValAt(this._model.batch, t); this._top.updatePanel(S, ctx); this._side.updateInset(S, this._anim, ctx); }
+    const ta = this._still ? 0 : this._anim;   // reduced motion: the drawing stands still, the state still updates
+    if (this._view === 'side') this._side.update(S, ta, dt, ctx); else this._top.update(S, ta);
+    if (this._view === 'top') { ctx.batchNow = ucValAt(this._model.batch, t); this._top.updatePanel(S, ctx); this._side.updateInset(S, ta, ctx); }
     if (!this._lastChart || this._anim - this._lastChart > (this._cursor === null ? 15 : 60)) this._renderChart();
     this._chart.setCursor(t);
     const sc = this.$('scrub'); if (document.activeElement !== this && !this._scrubbing) {
-      const a = this._winStart(), b = Math.min(a + this._span(), now); sc.value = String(Math.round(ucClamp((t - a) / Math.max(1, b - a), 0, 1) * 1000));
+      const a = this._winStart(), b = Math.min(a + this._span(), now), v = String(Math.round(ucClamp((t - a) / Math.max(1, b - a), 0, 1) * 1000));
+      if (sc.value !== v) sc.value = v;
     }
     if (!this._lastChips || this._anim - this._lastChips > 1) { this._renderHead(S, now); this._renderChips(S, now); this._renderLog(); this._lastChips = this._anim; }
   }

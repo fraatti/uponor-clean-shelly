@@ -47,7 +47,7 @@ Shelly-skriptin tekstit (Status, varoitusten otsikot) ovat englanniksi. Kortti k
 
 1. Kopioi `ha-card/uponor-clean-card.js` Home Assistantin kansioon `/config/www/` (esim. File editor -lisäosalla tai Samballa).
 2. **Settings → Dashboards → ⋮ → Resources → Add resource**
-   - URL: `/local/uponor-clean-card.js?v=1.8.4`
+   - URL: `/local/uponor-clean-card.js?v=1.8.5`
    - Tyyppi: **JavaScript module**
 
    Vaihda `?v=`-numero aina, kun korvaat tiedoston, jotta selaimet lataavat uuden version.
@@ -114,6 +114,12 @@ v2-skriptin asetukset (`status`, `sludge_reset_counter`, `chemical_amount`, `che
 <img src="img/ha_liete.jpg" alt="Lietelaskurin nollaus" width="540">
 
 *Lietteen tyhjennys* -päivä tulee laskurin nollauksesta, kun se näkyy ladatussa historiassa. Muuten kortti käyttää asetusta `sludge_emptied`. Jos asetettu päivä ei enää sovi laskuriin (liete on tyhjennetty sen jälkeen), kortti arvioi päivän laskurista ja panostahdista ja merkitsee sen ≈-merkillä.
+
+## Kuormitus
+
+Piirros animoituu vain, kun kortti näkyy: ei toisessa kojelaudan näkymässä, taustalla olevassa välilehdessä eikä pois näkyvistä vieritettynä. Veden liikkuessa (ilmastus, pumppaus, toisto) piirros päivittyy 30 kertaa sekunnissa, muuten 15. Tyynet pinnat eivät piirry uudelleen, ja piirrokseen kirjoitetaan vain muuttuneet arvot. Jos laitteessa on valittu vähennetty liike, piirros pysyy paikallaan ja päivittyy kahdesti sekunnissa. Historia haetaan kerran ja sen jälkeen 20 minuutin välein.
+
+Mitattu Chromiumilla ilman näytönohjainta, kortti 1256 px leveä: ilmastuksessa 1.8.4 kuormitti yhtä suoritinydintä noin 28 % ja 1.8.5 noin 20 %, laskeutuksessa 26 % ja 10 %. Neljä kertaa hitaammalla suorittimella 1.8.5 pitää tasaiset 30 kuvaa sekunnissa (1.8.4: noin 36 vaihdellen, kuormitus 75 %).
 
 ## Oikealla laitteella
 

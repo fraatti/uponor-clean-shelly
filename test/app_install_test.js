@@ -84,7 +84,9 @@ const listScripts = (page) => page.evaluate(async () => (await window.__ucApp.rp
     await file.evaluate(() => window.__ucApp.installApp({ partMax: 9000 }));
     execFileSync('python3', [path.join(root, 'shelly', 'tools', 'sovellus_shellyyn.py'), '127.0.0.1:8091'], { stdio: 'pipe' });
     const names2 = await listScripts(file);
-    check(dataParts(names2) === usual, 'Python tool removed extra parts: ' + names2);
+    // the tool installs the packed parts in the repository (python gzip), which may be one fewer than the browser's
+    const pyParts = fs.readdirSync(path.join(root, 'app')).filter((n) => /^uponor-clean-app-data\d*\.txt$/.test(n)).length;
+    check(dataParts(names2) === pyParts, 'Python tool removed extra parts (' + pyParts + ' parts): ' + names2);
     const servedPy = await openApp(browser, r.url);
     check(await servedPy.evaluate(() => !!window.__ucApp.selfLength), 'app installed by the Python tool loads');
     mock.kill();
